@@ -1,0 +1,303 @@
+/* ===========================================================
+   RANDOM — интерактивный зин
+   Страница = A4 в пунктах (595.276 × 841.89), всё внутри
+   позиционируется в тех же единицах, что и в PDF.
+   =========================================================== */
+
+:root {
+  --pw: 595.276px;          /* ширина страницы в pt */
+  --ph: 841.89px;           /* высота страницы в pt */
+  --s: 1;                   /* масштаб под окно, задаётся из JS */
+  --bg: #08080a;
+  --ink: #f4f4f5;
+  --muted: rgba(244, 244, 245, .45);
+  --line: rgba(244, 244, 245, .16);
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  height: 100dvh;               /* не «прыгает» при скрытии адресной строки */
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(60% 60% at 50% 0%, rgba(255, 255, 255, .06), transparent 70%),
+    radial-gradient(50% 50% at 50% 100%, rgba(205, 23, 25, .10), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------- сцена и страницы ---------- */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.page {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--pw);
+  height: var(--ph);
+  transform: translate(-50%, -50%) scale(var(--s));
+  transform-origin: center center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .45s var(--ease);
+  will-change: opacity;
+}
+
+.page.is-active {
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
+}
+
+.page__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .07);
+  background: #fff;
+}
+
+/* ---------- кнопки ---------- */
+
+.hotspot {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;      /* без задержки 300 мс и двойного тапа */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transform-origin: center center;
+  transition: transform .16s var(--ease), filter .16s var(--ease);
+}
+
+.hotspot__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity .16s linear;
+}
+
+.hotspot__img--over { opacity: 0; }
+
+/* наведение — только там, где есть мышь (на тачфоне hover «залипает») */
+@media (hover: hover) and (pointer: fine) {
+  .hotspot:hover .hotspot__img--base { opacity: 0; }
+  .hotspot:hover .hotspot__img--over { opacity: 1; }
+}
+
+/* нажатие/тап — красное состояние видно и на телефоне */
+.hotspot:active .hotspot__img--base,
+.hotspot:focus-visible .hotspot__img--base { opacity: 0; }
+
+.hotspot:active .hotspot__img--over,
+.hotspot:focus-visible .hotspot__img--over { opacity: 1; }
+
+.hotspot:active { transform: scale(.985); }
+
+.hotspot:focus { outline: none; }
+
+.hotspot:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------- подсказка ---------- */
+
+.hint {
+  position: fixed;
+  left: 50%;
+  top: max(18px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(12, 12, 14, .72);
+  backdrop-filter: blur(8px);
+  font-size: 12.5px;
+  letter-spacing: .04em;
+  color: var(--muted);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .5s var(--ease);
+  pointer-events: none;
+}
+
+.hint.is-visible { opacity: 1; }
+
+/* ---------- нижняя навигация ---------- */
+
+.hud {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(12, 12, 14, .66);
+  backdrop-filter: blur(10px);
+  opacity: .5;
+  transition: opacity .3s var(--ease);
+}
+
+.hud:hover,
+.hud:focus-within { opacity: 1; }
+
+.hud__arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background .2s var(--ease), transform .2s var(--ease);
+}
+
+.hud__arrow svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hud__arrow:hover { background: rgba(255, 255, 255, .1); }
+.hud__arrow:active { transform: scale(.92); }
+.hud__arrow:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.hud__counter {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 0 10px;
+  font-size: 12px;
+  letter-spacing: .16em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.hud__counter b { color: var(--ink); font-weight: 600; }
+.hud__counter i { font-style: normal; }
+
+/* ---------- загрузка ---------- */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: var(--bg);
+  transition: opacity .5s var(--ease), visibility .5s;
+}
+
+.loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.loader__mark {
+  font-size: 13px;
+  letter-spacing: .42em;
+  color: var(--muted);
+  padding-left: .42em;
+}
+
+.loader__track {
+  width: 168px;
+  height: 2px;
+  background: rgba(255, 255, 255, .12);
+  overflow: hidden;
+}
+
+.loader__track i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--ink);
+  transition: width .3s var(--ease);
+}
+
+/* ---------- адаптив ---------- */
+
+/* телефон в портрете */
+@media (max-width: 640px) {
+  .hint { font-size: 11.5px; padding: 7px 13px; }
+  .hud { bottom: max(10px, env(safe-area-inset-bottom)); }
+  .hud__arrow { width: 40px; height: 40px; }   /* удобнее попадать пальцем */
+}
+
+/* телефон в горизонтали — места по высоте мало */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hint { display: none; }
+  .hud { bottom: max(8px, env(safe-area-inset-bottom)); padding: 4px; }
+  .hud__arrow { width: 36px; height: 36px; }
+}
+
+/* планшет/телефон: страница крупнее, тени мягче */
+@media (max-width: 900px) {
+  .page__art { box-shadow: 0 14px 40px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .hotspot,
+  .hotspot__img,
+  .hint,
+  .hud,
+  .loader { transition: none !important; }
+}

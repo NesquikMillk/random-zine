@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru" data-build="v7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08080a">
+<title>RANDOM — интерактивный зин</title>
+<meta name="description" content="Интерактивная версия зина RANDOM: шесть страниц, живые кнопки, переходы между разворотами. Работает на телефоне и компьютере.">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="RANDOM — интерактивный зин">
+<meta property="og:description" content="Шесть страниц, живые кнопки. Открывается на телефоне и компьютере.">
+<meta property="og:image" content="assets/pages/page1.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RANDOM">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/favicon.svg">
+<link rel="preload" as="image" href="assets/pages/page1.webp?v=6" type="image/webp">
+<link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+
+<div class="stage" id="stage" aria-live="polite"></div>
+
+<div class="loader" id="loader">
+  <div class="loader__mark">RANDOM</div>
+  <div class="loader__track"><i id="loaderBar"></i></div>
+</div>
+
+<div class="hint" id="hint">Кнопки на странице кликабельны · листайте ← →</div>
+
+<nav class="hud" id="hud" aria-label="Навигация по зину">
+  <button class="hud__arrow" type="button" data-nav="prev" aria-label="Предыдущая страница">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+  </button>
+  <div class="hud__counter"><b id="counterNow">01</b><span>/</span><i id="counterAll">06</i></div>
+  <button class="hud__arrow" type="button" data-nav="next" aria-label="Следующая страница">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+</nav>
+
+<script src="data.js?v=6"></script>
+<script src="app.js?v=7"></script>
+</body>
+</html>
