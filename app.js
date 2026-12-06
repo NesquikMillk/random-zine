@@ -1,7 +1,7 @@
 /* ===========================================================
    RANDOM — интерактивный зин
    Логика: рендер страниц, кликабельные кнопки (push-button из PDF),
-   навигация стрелками / клавиатурой / свайпом.
+   переходы только кнопками на страницах (+ клавиатура и колесо мыши).
    =========================================================== */
 (function () {
   'use strict';
@@ -14,7 +14,7 @@
 
   // маркер сборки: видно в консоли, помогает отличить старый кеш от нового кода
   try {
-    console.info('[RANDOM] сборка v9 · без стрелок, защита от кеша');
+    console.info('[RANDOM] сборка v10 · без стрелок и без свайпов');
   } catch (e) { /* ignore */ }
 
   var stage = document.getElementById('stage');
@@ -267,12 +267,11 @@
     }, ms || 4200);
   }
 
-  /* ---------- жесты и клавиатура ---------- */
+  /* ---------- клавиатура и мышь ---------- */
 
   function bindInput() {
-    // Кликабельных стрелок в интерфейсе больше нет: навигация — только
-    // кнопками на самих страницах. Клавиатура и свайпы оставлены как
-    // невидимый запасной способ (они не мешают и не видны на экране).
+    // Навигация — только кнопками на самих страницах.
+    // Свайпы пальцем отключены: страницы не должны листаться случайно.
     window.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
         e.preventDefault();
@@ -290,24 +289,6 @@
         randomPage();
       }
     });
-
-    // свайпы
-    var startX = 0, startY = 0, tracking = false;
-    stage.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      tracking = true;
-      startX = e.clientX;
-      startY = e.clientY;
-    }, { passive: true });
-
-    stage.addEventListener('pointerup', function (e) {
-      if (!tracking) return;
-      tracking = false;
-      var dx = e.clientX - startX;
-      var dy = e.clientY - startY;
-      if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy)) return;
-      if (dx < 0) next(); else prev();
-    }, { passive: true });
 
     // колесо мыши (с защитой от горизонтальных жестов тачпада)
     var wheelLock = 0;
