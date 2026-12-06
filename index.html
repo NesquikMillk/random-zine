@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-build="v7">
+<html lang="ru" data-build="v8">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
@@ -22,7 +22,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/favicon.svg">
 <link rel="preload" as="image" href="assets/pages/page1.webp?v=6" type="image/webp">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
@@ -33,19 +33,13 @@
   <div class="loader__track"><i id="loaderBar"></i></div>
 </div>
 
-<div class="hint" id="hint">Кнопки на странице кликабельны · листайте ← →</div>
+<div class="hint" id="hint">Кнопки на странице кликабельны</div>
 
-<nav class="hud" id="hud" aria-label="Навигация по зину">
-  <button class="hud__arrow" type="button" data-nav="prev" aria-label="Предыдущая страница">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
-  </button>
+<div class="hud" id="hud" aria-hidden="true">
   <div class="hud__counter"><b id="counterNow">01</b><span>/</span><i id="counterAll">06</i></div>
-  <button class="hud__arrow" type="button" data-nav="next" aria-label="Следующая страница">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-  </button>
-</nav>
+</div>
 
 <script src="data.js?v=6"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

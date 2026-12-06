@@ -14,7 +14,7 @@
 
   // маркер сборки: видно в консоли, помогает отличить старый кеш от нового кода
   try {
-    console.info('[RANDOM] сборка v7 · мобильная версия + публичный доступ');
+    console.info('[RANDOM] сборка v8 · без стрелок внизу');
   } catch (e) { /* ignore */ }
 
   var stage = document.getElementById('stage');
@@ -270,13 +270,9 @@
   /* ---------- жесты и клавиатура ---------- */
 
   function bindInput() {
-    document.querySelectorAll('[data-nav]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        if (b.dataset.nav === 'next') next();
-        else prev();
-      });
-    });
-
+    // Кликабельных стрелок в интерфейсе больше нет: навигация — только
+    // кнопками на самих страницах. Клавиатура и свайпы оставлены как
+    // невидимый запасной способ (они не мешают и не видны на экране).
     window.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
         e.preventDefault();
@@ -386,7 +382,7 @@
 
       setTimeout(function () {
         loader.classList.add('is-done');
-        showHint('Кнопки на странице кликабельны · листайте ← →', 5200);
+        showHint('Кнопки на странице кликабельны', 5200);
       }, 200);
 
       // 2) Остальные страницы догружаем в фоне — уже после показа
