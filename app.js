@@ -14,7 +14,7 @@
 
   // маркер сборки: видно в консоли, помогает отличить старый кеш от нового кода
   try {
-    console.info('[RANDOM] сборка v8 · без стрелок внизу');
+    console.info('[RANDOM] сборка v9 · без стрелок, защита от кеша');
   } catch (e) { /* ignore */ }
 
   var stage = document.getElementById('stage');
